@@ -1,0 +1,47 @@
+{{- range $name, $route := .Values.routes }}
+{{- if $route.enabled }}
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: {{ include "lldap.fullname" $ }}-{{ $name }}
+  namespace: {{ $.Release.Namespace }}
+  {{- if $route.annotations }}
+  annotations:
+    {{- toYaml $route.annotations | nindent 4 }}
+  {{- end }}
+  {{- if $route.labels }}
+  labels:
+    {{- toYaml $route.labels | nindent 4 }}
+  {{- end }}
+spec:
+  hostnames:
+  - {{ $route.hostname | quote }}
+  {{- $parentRefs := $route.parentRefs }}
+  {{- if $parentRefs }}
+  parentRefs:
+    {{- range $p := $parentRefs }}
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: {{ required (printf "routes.%s.parentRefs[].name is required" $name) $p.name }}
+      {{- with $p.namespace }}
+      namespace: {{ . }}
+      {{- end }}
+      {{- with $p.sectionName }}
+      sectionName: {{ . }}
+      {{- end }}
+      {{- with $p.port }}
+      port: {{ . }}
+      {{- end }}
+    {{- end }}
+  {{- end }}
+  rules:
+  - backendRefs:
+    - name: lldap
+      port: 17170
+    matches:
+    - path:
+        type: PathPrefix
+        value: /
+---
+{{- end }}
+{{- end }}

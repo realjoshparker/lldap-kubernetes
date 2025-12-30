@@ -119,7 +119,7 @@ service:
 
 ##### Ingress definition
 ingress:
-  enabled: true
+  enabled: false
   ingressClassName: traefik
   annotations: {}
   labels: {}
@@ -132,6 +132,16 @@ ingress:
     - secretName: "lldap-secret-tls"
       hosts:
         - "lldap.test.com"
+
+routes:
+  main:
+    enabled: true
+    hostname: "lldap.test.com"
+    parentRefs:
+      - name: "my-gateway"
+        namespace: "envoy-gateway-system"
+    annotations: {}
+    labels: {}
 
 configMaps:
   key-value:
