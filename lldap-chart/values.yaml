@@ -135,7 +135,7 @@ ingress:
 
 routes:
   main:
-    enabled: true
+    enabled: false
     hostname: "lldap.test.com"
     parentRefs:
       - name: "my-gateway"
